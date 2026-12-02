@@ -17,7 +17,8 @@ const db = mysql.createPool({
   host: "localhost",
   user: "root",
   password: "root",
-  database: "Abrigo"
+  database: "Abrigo",
+  dateStrings: true
 });
 
 const verificarToken = (req, res, next) => {
@@ -89,10 +90,24 @@ app.get("/api/usuarios", verificarToken, async (req, res) => {
 
 app.post("/api/usuarios", async (req, res) => {
   const { nome, cpf, nascimento, telefone, endereco, email, senha, adotante } = req.body;
+  const dataNasc = normalizarData(nascimento);
+
+  if (adotante === "Sim") {
+    const hoje = new Date();
+    const [ano, mes, dia] = dataNasc.split("-").map(Number);
+    let idade = hoje.getFullYear() - ano;
+    const m = hoje.getMonth() + 1 - mes;
+    if (m < 0 || (m === 0 && hoje.getDate() < dia)) idade--;
+
+    if (idade < 18) {
+      return res.status(400).json({ erro: "O adotante deve ter 18 anos ou mais." });
+    }
+  }
+
   const cpfLimpo = limparDigitos(cpf);
   await db.query(
     "INSERT INTO Usuario (CPF, Senha, Email, Adotante, Nome, Endereco, Telefone, Nascimento) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-    [cpfLimpo, senha, email, adotante, nome, endereco, limparDigitos(telefone), normalizarData(nascimento)]
+    [cpfLimpo, senha, email, adotante, nome, endereco, limparDigitos(telefone), dataNasc]
   );
   res.status(201).json({ id: cpfLimpo });
 });
@@ -196,7 +211,6 @@ app.get("/api/animais", async (req, res) => {
     } else if (f.startsWith("/fotos/")) {
       fotoUrl = f.slice(1);
     } else if (f.includes(".")) {
-    
       fotoUrl = `fotos/${f}`;
     } else {
       const nomeLimpo = a.Nome.toLowerCase()
@@ -214,6 +228,7 @@ app.get("/api/animais", async (req, res) => {
       idEspecie: a.ID_especie,
       porte: a.Porte,
       sexo: a.Sexo,
+      dataResgate: a.data_resgate,
       situacao: a.Situacao,
       idade: `${a.Idade_estimada} ano(s)`,
       descricao: `Porte ${a.Porte}, ${a.Sexo} - Situação: ${a.Situacao}`,
@@ -223,18 +238,38 @@ app.get("/api/animais", async (req, res) => {
 });
 
 app.post("/api/animais", verificarToken, apenasAdmin, async (req, res) => {
-  const { nome, idEspecie, porte, sexo, idade, foto } = req.body;
-  const hoje = new Date().toISOString().split("T")[0];
+  const { nome, idEspecie, porte, sexo, dataResgate, situacao, idade, foto } = req.body;
+  const dataReg = dataResgate ? normalizarData(dataResgate) : new Date().toISOString().split("T")[0];
   const [[{ proxId }]] = await db.query("SELECT COALESCE(MAX(ID_animal), 0) + 1 AS proxId FROM Animal");
 
   await db.query(
-    "INSERT INTO Animal (ID_animal, Nome, Porte, Sexo, data_resgate, Situacao, Idade_estimada, ID_especie, Foto) VALUES (?, ?, ?, ?, ?, 'Disponivel', ?, ?, ?)",
-    [proxId, nome, porte || "Medio", sexo || "Macho", hoje, parseInt(idade) || 1, idEspecie, foto]
+    "INSERT INTO Animal (ID_animal, Nome, Porte, Sexo, data_resgate, Situacao, Idade_estimada, ID_especie, Foto) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    [proxId, nome, porte || "Medio", sexo || "Macho", dataReg, situacao || "Em tratamento", parseInt(idade) || 0, idEspecie, foto]
   );
   res.status(201).json({ id: proxId });
 });
 
+app.put("/api/animais/:id", verificarToken, apenasAdmin, async (req, res) => {
+  const { nome, idEspecie, porte, sexo, dataResgate, situacao, idade, foto } = req.body;
+  const dataReg = dataResgate ? normalizarData(dataResgate) : new Date().toISOString().split("T")[0];
+
+  if (foto) {
+    await db.query(
+      "UPDATE Animal SET Nome=?, Porte=?, Sexo=?, data_resgate=?, Situacao=?, Idade_estimada=?, ID_especie=?, Foto=? WHERE ID_animal=?",
+      [nome, porte, sexo, dataReg, situacao, parseInt(idade) || 0, idEspecie, foto, req.params.id]
+    );
+  } else {
+    await db.query(
+      "UPDATE Animal SET Nome=?, Porte=?, Sexo=?, data_resgate=?, Situacao=?, Idade_estimada=?, ID_especie=? WHERE ID_animal=?",
+      [nome, porte, sexo, dataReg, situacao, parseInt(idade) || 0, idEspecie, req.params.id]
+    );
+  }
+  res.json({ ok: true });
+});
+
 app.delete("/api/animais/:id", verificarToken, apenasAdmin, async (req, res) => {
+  await db.query("DELETE FROM Aplicacao_vacina WHERE ID_animal = ?", [req.params.id]);
+  await db.query("DELETE FROM Pedido_adocao WHERE ID_animal = ?", [req.params.id]);
   await db.query("DELETE FROM Animal WHERE ID_animal = ?", [req.params.id]);
   res.json({ ok: true });
 });
@@ -279,9 +314,19 @@ app.post("/api/pedidos", verificarToken, async (req, res) => {
 app.put("/api/pedidos/:id", verificarToken, apenasAdmin, async (req, res) => {
   const { status, idAnimal } = req.body;
   await db.query("UPDATE Pedido_adocao SET Status = ? WHERE ID_pedido = ?", [status, req.params.id]);
+
   if (status === "Aprovado" && idAnimal) {
     await db.query("UPDATE Animal SET Situacao = 'Adotado' WHERE ID_animal = ?", [idAnimal]);
+    await db.query(
+      "UPDATE Pedido_adocao SET Status = 'Recusado' WHERE ID_animal = ? AND ID_pedido <> ? AND Status <> 'Recusado'",
+      [idAnimal, req.params.id]
+    );
   }
+  res.json({ ok: true });
+});
+
+app.delete("/api/pedidos/:id", verificarToken, apenasAdmin, async (req, res) => {
+  await db.query("DELETE FROM Pedido_adocao WHERE ID_pedido = ?", [req.params.id]);
   res.json({ ok: true });
 });
 

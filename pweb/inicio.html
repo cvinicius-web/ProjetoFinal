@@ -21,7 +21,26 @@
           <img src="logo-patinhas.svg" alt="Patinhas" width="52" height="52" />
           <div>
             <strong>Maceió - AL</strong>
-            <small>+120 adoções realizadas</small>
+            <small>Abrigo & Adoção Responsável</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAINEL DE INDICADORES (VISÍVEL PARA ADMINS) -->
+      <section id="painelGerencial" class="card-section" style="display: none;">
+        <h2 class="section-title">Painel de Indicadores do Abrigo</h2>
+        <div class="dashboard-grid">
+          <div class="dash-card">
+            <h4>Vacinas Vencendo (15 dias)</h4>
+            <ul id="listaVacinasVencendo" class="dash-list"></ul>
+          </div>
+          <div class="dash-card">
+            <h4>Disponíveis há mais tempo (dias)</h4>
+            <ul id="listaAnimaisAntigos" class="dash-list"></ul>
+          </div>
+          <div class="dash-card">
+            <h4>Adoções Aprovadas por Mês</h4>
+            <ul id="listaAdocoesMes" class="dash-list"></ul>
           </div>
         </div>
       </section>
@@ -38,9 +57,9 @@
       <section id="adocao" class="card-section">
         <h2 class="section-title">Como adotar?</h2>
         <ol class="steps-list">
-          <li>Escolha seu animal favorito.</li>
-          <li>Faça seu pedido de adoção pelo sistema.</li>
-          <li>Aguarde a análise da nossa equipe.</li>
+          <li>Escolha seu animal favorito entre os disponíveis.</li>
+          <li>Faça seu pedido de adoção pelo sistema (necessário ter 18 anos ou mais).</li>
+          <li>Aguarde a análise e o agendamento da visita pela nossa equipe.</li>
           <li>Dê um novo lar ao animal!</li>
         </ol>
       </section>
@@ -66,12 +85,12 @@
   <div id="petModal" class="modal-backdrop">
     <div class="modal-box">
       <h3 id="modalTitulo" class="section-title"></h3>
-      <p id="modalDescricao" class="modal-text"></p>
+      <div id="modalDescricao" class="modal-text"></div>
       <button class="btn btn-primary btn-block" onclick="fecharModalPet()">Fechar</button>
     </div>
   </div>
 
   <script src="services.js"></script>
-<script src="script.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>

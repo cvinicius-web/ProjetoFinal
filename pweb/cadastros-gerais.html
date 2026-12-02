@@ -17,11 +17,12 @@
 
         <div class="form-card-body">
           <div class="form-group">
-            <label class="form-label" for="tipoCadastroIntegrado">O que deseja cadastrar? *</label>
+            <label class="form-label" for="tipoCadastroIntegrado">O que deseja gerenciar? *</label>
             <select id="tipoCadastroIntegrado" class="form-control">
-              <option value="especie">Espécie</option>
-              <option value="vacina">Vacina</option>
-              <option value="aplicacao">Histórico de Aplicação de Vacina</option>
+              <option value="especie">1. Cadastrar Espécie</option>
+              <option value="vacina">2. Cadastrar Vacina</option>
+              <option value="especie_vacina">3. Vincular Vacinas por Espécie (Obrigatórias)</option>
+              <option value="aplicacao">4. Registrar Aplicação de Vacina no Animal</option>
             </select>
           </div>
 
@@ -41,6 +42,28 @@
             <button type="submit" class="btn btn-primary btn-block">Salvar Vacina</button>
           </form>
 
+          <!-- NOVO FORMULÁRIO: PROTOCOLO ESPÉCIE X VACINA -->
+          <form id="formEspecieVacina" style="display: none;">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="evEspecie">Espécie *</label>
+                <select id="evEspecie" class="form-control" required></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="evVacina">Vacina *</label>
+                <select id="evVacina" class="form-control" required></select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="evObrigatoria">Esta vacina é obrigatória para adoção? *</label>
+              <select id="evObrigatoria" class="form-control" required>
+                <option value="true">Sim (Obrigatória para ficar disponível)</option>
+                <option value="false">Não (Opcional / Recomendada)</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Vincular Vacina à Espécie</button>
+          </form>
+
           <form id="formAplicacao" style="display: none;">
             <div class="form-grid-2">
               <div class="form-group">
@@ -48,7 +71,7 @@
                 <select id="aplAnimal" class="form-control" required></select>
               </div>
               <div class="form-group">
-                <label class="form-label" for="aplVacina">Vacina *</label>
+                <label class="form-label" for="aplVacina">Vacina (Compatível com a Espécie) *</label>
                 <select id="aplVacina" class="form-control" required></select>
               </div>
             </div>
@@ -82,6 +105,6 @@
   </div>
 
   <script src="services.js"></script>
-<script src="script.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>

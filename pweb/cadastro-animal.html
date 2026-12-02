@@ -13,10 +13,14 @@
 
     <main class="main-content">
       <div class="form-card-container">
-        <div class="form-card-header">Cadastrar Animal para Adoção</div>
+        <div class="form-card-header" id="tituloFormAnimal">Cadastrar Animal para Adoção</div>
 
         <div class="form-card-body">
+          <div id="alertaAnimal" class="alert alert-error"></div>
+
           <form id="formCadastroAnimal">
+            <input type="hidden" id="animalId" />
+
             <div class="form-group">
               <label class="form-label" for="animalNome">Nome do Animal *</label>
               <input type="text" id="animalNome" class="form-control" maxlength="15" placeholder="Ex: Thor, Luna, Bob..." required />
@@ -53,9 +57,25 @@
               </div>
             </div>
 
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="animalDataResgate">Data de Resgate *</label>
+                <input type="date" id="animalDataResgate" class="form-control" required />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="animalSituacao">Situação *</label>
+                <select id="animalSituacao" class="form-control" required>
+                  <option value="Em tratamento">Em tratamento</option>
+                  <option value="Disponivel">Disponível</option>
+                  <option value="Adotado">Adotado</option>
+                </select>
+              </div>
+            </div>
+
             <div class="form-group">
-              <label class="form-label" for="animalFotoArquivo">Foto do Animal *</label>
-              <input type="file" id="animalFotoArquivo" class="form-control" accept="image/*" required />
+              <label class="form-label" for="animalFotoArquivo">Foto do Animal</label>
+              <input type="file" id="animalFotoArquivo" class="form-control" accept="image/*" />
               <div id="previewFotoBox" class="photo-preview-box" style="display: none;">
                 <img id="previewFotoImg" src="" alt="Pré-visualização do animal" />
               </div>
@@ -72,6 +92,6 @@
   </div>
 
   <script src="services.js"></script>
-<script src="script.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>

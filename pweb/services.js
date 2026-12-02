@@ -25,6 +25,7 @@ const UsuarioService = {
 const AnimalService = {
   listar: () => api("/animais"),
   criar: (dados) => api("/animais", "POST", dados),
+  atualizar: (id, dados) => api(`/animais/${id}`, "PUT", dados),
   remover: (id) => api(`/animais/${id}`, "DELETE")
 };
 
@@ -49,5 +50,6 @@ const AplicacaoService = {
 const PedidoService = {
   listar: () => api("/pedidos"),
   criar: (dados) => api("/pedidos", "POST", dados),
-  atualizarStatus: (id, status, idAnimal) => api(`/pedidos/${id}`, "PUT", { status, idAnimal })
+  atualizarStatus: (id, status, idAnimal) => api(`/pedidos/${id}`, "PUT", { status, idAnimal }),
+  remover: (id) => api(`/pedidos/${id}`, "DELETE")
 };
